@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FF6B6B">
+    <title>Monitor de Sensores - Google Sheets</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Monitor de Sensores</h1>
+            <span class="status" id="status">Conectando...</span>
+        </header>
+
+        <main>
+            <!-- Métricas actuales -->
+            <section class="metrics-section">
+                <h2>Valores actuales</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card temperature">
+                        <div class="metric-icon">🌡️</div>
+                        <h3>Temperatura</h3>
+                        <div class="metric-value" id="tempValue">--</div>
+                        <div class="metric-unit">°C</div>
+                        <div class="metric-chart" id="tempChart"></div>
+                    </div>
+                    <div class="metric-card voltage">
+                        <div class="metric-icon">⚡</div>
+                        <h3>Voltaje</h3>
+                        <div class="metric-value" id="voltValue">--</div>
+                        <div class="metric-unit">V</div>
+                        <div class="metric-chart" id="voltChart"></div>
+                    </div>
+                    <div class="metric-card current">
+                        <div class="metric-icon">🔌</div>
+                        <h3>Corriente</h3>
+                        <div class="metric-value" id="currValue">--</div>
+                        <div class="metric-unit">A</div>
+                        <div class="metric-chart" id="currChart"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tendencias -->
+            <section class="trends-section">
+                <h2>Análisis de tendencias</h2>
+                <div class="trends-grid">
+                    <div class="trend-card">
+                        <h3>Temperatura</h3>
+                        <div class="trend-stats">
+                            <div class="stat">
+                                <span class="label">Promedio:</span>
+                                <span class="value" id="tempAvg">--°C</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Máximo:</span>
+                                <span class="value" id="tempMax">--°C</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Mínimo:</span>
+                                <span class="value" id="tempMin">--°C</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Tendencia:</span>
+                                <span class="value trend" id="tempTrend">↗️ +0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="trend-card">
+                        <h3>Voltaje</h3>
+                        <div class="trend-stats">
+                            <div class="stat">
+                                <span class="label">Promedio:</span>
+                                <span class="value" id="voltAvg">--V</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Máximo:</span>
+                                <span class="value" id="voltMax">--V</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Mínimo:</span>
+                                <span class="value" id="voltMin">--V</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Tendencia:</span>
+                                <span class="value trend" id="voltTrend">↗️ +0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="trend-card">
+                        <h3>Corriente</h3>
+                        <div class="trend-stats">
+                            <div class="stat">
+                                <span class="label">Promedio:</span>
+                                <span class="value" id="currAvg">--A</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Máximo:</span>
+                                <span class="value" id="currMax">--A</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Mínimo:</span>
+                                <span class="value" id="currMin">--A</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Tendencia:</span>
+                                <span class="value trend" id="currTrend">↗️ +0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Potencia calculada -->
+            <section class="power-section">
+                <h2>Potencia y energía</h2>
+                <div class="power-grid">
+                    <div class="power-card">
+                        <h3>Potencia instantánea</h3>
+                        <p class="power-value" id="powerValue">-- W</p>
+                    </div>
+                    <div class="power-card">
+                        <h3>Potencia promedio</h3>
+                        <p class="power-value" id="powerAvg">-- W</p>
+                    </div>
+                    <div class="power-card">
+                        <h3>Energía acumulada</h3>
+                        <p class="power-value" id="energyValue">-- Wh</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tabla de datos -->
+            <section class="data-section">
+                <h2>Últimos registros</h2>
+                <button id="refreshBtn" class="btn-refresh">🔄 Actualizar</button>
+                <div class="table-container">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>Fecha/Hora</th>
+                                <th>Temperatura (°C)</th>
+                                <th>Voltaje (V)</th>
+                                <th>Corriente (A)</th>
+                                <th>Potencia (W)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="5">Cargando datos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Controles -->
+            <section class="controls-section">
+                <button id="exportBtn" class="btn btn-primary">📥 Exportar CSV</button>
+                <button id="clearBtn" class="btn btn-secondary">🗑️ Limpiar datos</button>
+                <button id="settingsBtn" class="btn btn-secondary">⚙️ Configuración</button>
+            </section>
+        </main>
+
+        <footer>
+            <p>Última actualización: <span id="lastUpdate">--:--:--</span> | Registros: <span id="recordCount">0</span></p>
+        </footer>
+    </div>
+
+    <!-- Modal de configuración -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Configuración</h2>
+            <div class="form-group">
+                <label>ID de Google Sheets:</label>
+                <input type="text" id="sheetId" placeholder="Pega tu SHEET_ID aquí">
+            </div>
+            <div class="form-group">
+                <label>Clave API de Google:</label>
+                <input type="password" id="apiKey" placeholder="Pega tu API_KEY aquí">
+            </div>
+            <div class="form-group">
+                <label>Rango de datos (ej: Sheet1!A:D):</label>
+                <input type="text" id="dataRange" placeholder="Sheet1!A:D">
+            </div>
+            <div class="form-actions">
+                <button id="saveSettings" class="btn btn-primary">💾 Guardar</button>
+                <button id="closeSettings" class="btn btn-secondary">❌ Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
